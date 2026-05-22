@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vale Bonus Premiado</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#F7F6F2;--surface:#FFFFFF;--surface2:#F1EFE8;
+    --border:rgba(0,0,0,0.10);--border-md:rgba(0,0,0,0.18);
+    --text:#1A1A18;--text2:#6B6A64;--text3:#9B9A94;
+    --teal:#1D9E75;--teal-light:#E1F5EE;--teal-dark:#0F6E56;--teal-border:#5DCAA5;
+    --red:#E24B4A;--red-light:#FCEBEB;--red-dark:#A32D2D;
+    --amber:#BA7517;--amber-light:#FAEEDA;--blue:#185FA5;--blue-light:#E6F1FB;
+    --radius:10px;--radius-lg:14px;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5;}
+  .header{background:var(--surface);border-bottom:.5px solid var(--border-md);padding:0 2rem;position:sticky;top:0;z-index:100;}
+  .header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px;}
+  .logo{display:flex;align-items:center;gap:10px;}
+  .logo-icon{width:32px;height:32px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;}
+  .logo-text{font-size:15px;font-weight:500;}
+  .logo-sub{font-size:11px;color:var(--text2);margin-left:2px;}
+  .tabs{display:flex;gap:2px;}
+  .tab{padding:0 20px;height:56px;display:flex;align-items:center;font-size:13px;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+  .tab:hover{color:var(--text);}
+  .tab.active{color:var(--teal-dark);border-bottom-color:var(--teal);font-weight:500;}
+  .page{display:none;}.page.active{display:block;}
+  .container{max-width:1100px;margin:0 auto;padding:2rem;}
+  .slbl{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-bottom:10px;}
+  .divider{border:none;border-top:.5px solid var(--border);margin:1.5rem 0;}
+  .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;}
+  .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px;}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+  .mc{background:var(--surface2);border-radius:var(--radius);padding:12px 14px;}
+  .mc .lbl{font-size:11px;color:var(--text2);margin-bottom:3px;}
+  .mc .val{font-size:18px;font-weight:500;}
+  .mc .sub{font-size:10px;color:var(--text3);margin-top:2px;}
+  .card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;}
+  .card-title{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text2);margin-bottom:12px;}
+  .brow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:.5px solid var(--border);font-size:12px;}
+  .brow:last-child{border-bottom:none;font-weight:500;}
+  .brow .bl{color:var(--text2);}
+  .pos{color:var(--teal-dark);}.neg{color:var(--red-dark);}.warn{color:var(--amber);}.info{color:var(--blue);}
+  .sl-section{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:1rem;}
+  .sl-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+  .sl-row:last-child{margin-bottom:0;}
+  .sl-row label{font-size:12px;color:var(--text2);min-width:260px;}
+  .sl-row input[type=range]{flex:1;height:4px;-webkit-appearance:none;appearance:none;background:var(--border-md);border-radius:2px;outline:none;cursor:pointer;}
+  .sl-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface);border:2px solid var(--teal);cursor:pointer;}
+  .sl-row input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--surface);border:2px solid var(--teal);cursor:pointer;}
+  .sl-val{font-size:13px;font-weight:500;min-width:60px;text-align:right;}
+  .funil{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 18px;background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius-lg);margin-bottom:1rem;}
+  .funil-box{background:var(--surface2);border-radius:var(--radius);padding:10px 14px;text-align:center;min-width:120px;}
+  .funil-box.highlight{background:var(--teal-light);border:.5px solid var(--teal-border);}
+  .funil-box .fv{font-size:16px;font-weight:500;}
+  .funil-box .fl{font-size:10px;color:var(--text2);margin-top:2px;}
+  .funil-arrow{color:var(--text3);font-size:18px;}
+  .split-bar{display:flex;height:22px;border-radius:var(--radius);overflow:hidden;margin:8px 0 6px;}
+  .split-seg{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;transition:width .3s;}
+  .legend-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;}
+  .li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);}
+  .ld{width:10px;height:10px;border-radius:2px;}
+  /* Hero resultado */
+  .result-hero{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius-lg);padding:20px 22px;margin-bottom:1rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;}
+  .rh-item .rh-lbl{font-size:11px;color:var(--text2);margin-bottom:4px;}
+  .rh-item .rh-val{font-size:24px;font-weight:500;}
+  .rh-item .rh-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+  /* Painel CRM azul */
+  .crm-panel{background:var(--blue-light);border:.5px solid rgba(24,95,165,0.25);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:1rem;}
+  .crm-panel .cp-title{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--blue);margin-bottom:12px;}
+  .crm-panel .brow{border-bottom-color:rgba(24,95,165,0.15);}
+  .badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:6px;font-weight:500;}
+  .badge-pos{background:var(--teal-light);color:var(--teal-dark);}
+  .badge-neg{background:var(--red-light);color:var(--red-dark);}
+  .badge-warn{background:var(--amber-light);color:var(--amber);}
+  .badge-info{background:var(--blue-light);color:var(--blue);}
+  .mat-wrap{overflow-x:auto;margin-bottom:1rem;}
+  .mat{border-collapse:collapse;font-size:11px;width:100%;}
+  .mat th{background:var(--surface2);padding:6px 8px;text-align:center;font-weight:500;font-size:10px;color:var(--text2);border:.5px solid var(--border);white-space:nowrap;}
+  .mat td{padding:6px 8px;text-align:center;border:.5px solid var(--border);cursor:pointer;font-size:11px;transition:opacity .1s;}
+  .mat td:hover{opacity:.75;}
+  .mat .rh{font-size:10px;font-weight:500;color:var(--text2);background:var(--surface2);text-align:left;padding-left:10px;}
+  .cp{background:#E1F5EE;color:#085041;}.cw{background:#FAEEDA;color:#633806;}.cn{background:#FCEBEB;color:#791F1F;}
+  .chi{outline:2px solid #1D9E75;outline-offset:-2px;font-weight:500;}
+  .tick-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+  .tbtn{font-size:12px;padding:5px 14px;border-radius:var(--radius);border:.5px solid var(--border-md);background:var(--surface);color:var(--text2);cursor:pointer;transition:all .15s;}
+  .tbtn:hover{background:var(--surface2);}
+  .tbtn.on{background:var(--teal-light);color:var(--teal-dark);border-color:var(--teal-border);font-weight:500;}
+  .prob-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:1rem;}
+  .prob-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;}
+  .prob-card .plbl{font-size:11px;color:var(--text2);margin-bottom:4px;}
+  .prob-card .pval{font-size:28px;font-weight:500;margin-bottom:2px;}
+  .prob-card .psub{font-size:10px;color:var(--text3);}
+  .bar-bg{background:var(--surface2);border-radius:4px;height:5px;margin-top:8px;overflow:hidden;}
+  .bar-fill{height:5px;border-radius:4px;transition:width .5s ease;}
+  .tbl{width:100%;border-collapse:collapse;font-size:12px;}
+  .tbl th{background:var(--surface2);padding:7px 10px;text-align:left;font-weight:500;font-size:11px;color:var(--text2);border:.5px solid var(--border);}
+  .tbl td{padding:7px 10px;border:.5px solid var(--border);}
+  .tbl tr:nth-child(even) td{background:#FAFAF8;}
+  .run-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:8px 20px;border-radius:var(--radius);border:.5px solid var(--border-md);background:var(--surface);color:var(--text);cursor:pointer;margin-bottom:1.5rem;transition:all .15s;font-weight:500;}
+  .run-btn:hover{background:var(--teal-light);border-color:var(--teal-border);color:var(--teal-dark);}
+  .footnote{font-size:10px;color:var(--text3);margin-top:6px;}
+  .pf-input{width:100%;border:none;border-bottom:1.5px solid var(--teal-border);background:transparent;font-size:18px;font-weight:500;color:var(--text);padding:2px 0 1px;outline:none;font-family:inherit;}
+  .pf-input:focus{border-bottom-color:var(--teal);}
+  .pf-input::-webkit-inner-spin-button,.pf-input::-webkit-outer-spin-button{opacity:.4;}
+  .sl-num{width:62px;border:.5px solid var(--border-md);border-radius:var(--radius);background:var(--surface2);color:var(--text);font-size:12px;font-weight:500;padding:3px 6px;outline:none;text-align:right;font-family:inherit;-moz-appearance:textfield;}
+  .sl-num:focus{border-color:var(--teal);background:var(--surface);}
+  .sl-num::-webkit-inner-spin-button,.sl-num::-webkit-outer-spin-button{opacity:.5;}
+  .sl-unit{font-size:11px;color:var(--text3);min-width:16px;}
+  /* ── Conversion Funnel ── */
+  .conv-funnel{display:flex;flex-direction:column;gap:0;padding:14px 16px;background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius-lg);}
+  .cf-step{border-radius:var(--radius);padding:10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+  .cf-neutral{background:var(--surface2);}
+  .cf-blue{background:#EEF4FC;border:.5px solid rgba(24,95,165,0.12);}
+  .cf-green{background:#EDF7F1;border:.5px solid rgba(15,110,86,0.12);}
+  .cf-output{background:var(--teal-light);border:1.5px solid var(--teal-border);}
+  .cf-num{font-size:20px;font-weight:500;color:var(--text);line-height:1.2;}
+  .cf-num-lg{font-size:22px;font-weight:500;color:var(--teal-dark);}
+  .cf-lbl{font-size:10px;color:var(--text2);margin-top:2px;letter-spacing:.02em;}
+  .cf-connector{display:flex;flex-direction:column;align-items:center;padding:3px 0;gap:1px;}
+  .cf-arrow{font-size:13px;color:var(--text3);line-height:1;}
+  .cf-rate{font-size:10px;font-weight:500;color:var(--text2);background:var(--surface2);border:.5px solid var(--border);border-radius:10px;padding:1px 8px;white-space:nowrap;}
+  .warn-banner{display:none;background:#FAEEDA;border:.5px solid #EF9F27;border-radius:var(--radius);padding:8px 12px;font-size:11px;color:var(--amber);margin-top:6px;}
+  @media(max-width:768px){.grid-4{grid-template-columns:repeat(2,1fr);}.result-hero{grid-template-columns:1fr;}.prob-grid{grid-template-columns:1fr;}.container{padding:1rem;}.sl-row label{min-width:140px;}.funil{gap:6px;}.funil-box{min-width:90px;}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">📊</div>
+      <div>
+        <div class="logo-text">Vale Bonus Premiado</div>
+        <div class="logo-sub">Simulador de Viabilidade</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <div class="tab active" onclick="switchTab('sim',this)">Simulador</div>
+      <div class="tab" onclick="switchTab('mc',this)">Monte Carlo</div>
+    </nav>
+  </div>
+</header>
+
+<!-- ══════════ ABA 1: SIMULADOR ══════════ -->
+<div id="page-sim" class="page active">
+<div class="container">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <p class="slbl" style="margin:0">Premissas fixas</p>
+    <span style="font-size:11px;color:var(--text3)">Todos os campos são editáveis</span>
+  </div>
+
+  <!-- Linha 1: volume -->
+  <div class="grid-4" style="margin-bottom:10px">
+    <div class="mc"><div class="lbl">Unidades / lojas</div><input class="pf-input" id="pf-lojas" type="number" value="72" min="1" max="10000" step="1" oninput="onPremissa()"></div>
+    <div class="mc"><div class="lbl">Tickets / unidade / mês</div><input class="pf-input" id="pf-tickets" type="number" value="7000" min="1" max="100000" step="1" oninput="onPremissa()"></div>
+    <div class="mc"><div class="lbl">Base total tickets</div><div class="val" id="pf-base-display">504.000</div><div class="sub">calculado automaticamente</div></div>
+    <div class="mc"><div class="lbl">Números da sorte / cliente / mês</div><input class="pf-input" id="pf-piccoli" type="number" value="4" min="1" max="52" step="1" oninput="onPremissa()"><div class="sub">ex: 2 = cliente compra 2 números/mês</div></div>
+  </div>
+
+  <!-- Linha 2: composição da assinatura (sem setup) -->
+  <p class="slbl" style="margin-bottom:8px">Composição do valor por número da sorte</p>
+  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:6px">
+    <div class="mc"><div class="lbl">Valor por número da sorte (R$)</div><input class="pf-input" id="pf-assin" type="number" value="2.99" min="0.01" step="0.01" oninput="onPremissa()"></div>
+    <div class="mc"><div class="lbl">Comissão ativação (R$)</div><input class="pf-input" id="pf-comissao" type="number" value="0.50" min="0" step="0.01" oninput="onPremissa()"></div>
+    <div class="mc"><div class="lbl">Mensageria (R$)</div><input class="pf-input" id="pf-msg" type="number" value="0.10" min="0" step="0.01" oninput="onPremissa()"></div>
+    <div class="mc"><div class="lbl">Revenue Varejista (R$)</div><input class="pf-input" id="pf-varejista" type="number" value="1.38" min="0" step="0.01" oninput="onPremissa()"><div class="sub">receita do varejista / assinatura</div></div>
+    <div class="mc"><div class="lbl">Revenue CRMBonus (R$)</div><div class="val info" id="pf-crm-display">R$ 1,39</div><div class="sub">calculado automaticamente</div></div>
+  </div>
+  <div id="crm-warn" class="warn-banner">⚠ Comissão + Mensageria + Revenue Varejista excedem o valor por número da sorte — Revenue CRMBonus = R$0,00.</div>
+
+  <!-- Barra split: apenas componentes da assinatura (sem setup) -->
+  <div class="split-bar" style="margin-top:10px">
+    <div class="split-seg" id="split-comissao" style="background:#5DCAA5;color:#04342C"></div>
+    <div class="split-seg" id="split-msg"      style="background:#9FE1CB;color:#085041"></div>
+    <div class="split-seg" id="split-varejista" style="background:#C9B8F5;color:#2D1B6E"></div>
+    <div class="split-seg" id="split-crm"      style="background:#85B7EB;color:#042C53"></div>
+  </div>
+  <div class="legend-row" style="margin-top:6px">
+    <span class="li"><span class="ld" style="background:#5DCAA5"></span>Comissão ativação</span>
+    <span class="li"><span class="ld" style="background:#9FE1CB"></span>Mensageria</span>
+    <span class="li"><span class="ld" style="background:#C9B8F5"></span>Revenue Varejista</span>
+    <span class="li"><span class="ld" style="background:#85B7EB"></span>Revenue CRMBonus</span>
+  </div>
+
+  <!-- Linha 3: custos separados da assinatura -->
+  <p class="slbl" style="margin-bottom:8px">Custos adicionais (fora da assinatura)</p>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:1rem">
+    <div class="mc"><div class="lbl">Setup / onboarding (R$)</div><input class="pf-input" id="pf-setup" type="number" value="25000" min="0" step="0.01" oninput="onPremissa()"><div class="sub">custo único — não entra na assinatura</div></div>
+    <div class="mc"><div class="lbl">Fee fixo CRMBonus (R$ / mês)</div><input class="pf-input" id="pf-fee-crm" type="number" value="25000" min="0" step="0.01" oninput="onPremissa()"><div class="sub">receita fixa mensal da CRMBonus</div></div>
+    <div class="mc"><div class="lbl">Custo do gelato / ação (R$)</div><div class="sub" style="margin-top:6px">configurado nos sliders abaixo</div></div>
+  </div>
+
+  <hr class="divider">
+  <p class="slbl">Variáveis do simulador</p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:1rem">
+    <div class="sl-section">
+      <div class="sl-row">
+        <label>Engajamento (% que assinam)</label>
+        <input type="range" min="1" max="100" step="1" value="12" id="sl-eng" oninput="syncFromSlider('sl-eng','ni-eng',v=>v+'%',1,100,1)">
+        <input type="number" min="1" max="100" step="1" value="12" id="ni-eng" class="sl-num" oninput="syncFromNum('ni-eng','sl-eng',1,100)">
+        <span class="sl-unit">%</span>
+      </div>
+      <div class="sl-row">
+        <label>Taxa de resgate (% números efetivados)</label>
+        <input type="range" min="1" max="100" step="1" value="60" id="sl-resg" oninput="syncFromSlider('sl-resg','ni-resg',v=>v+'%',1,100,1)">
+        <input type="number" min="1" max="100" step="1" value="60" id="ni-resg" class="sl-num" oninput="syncFromNum('ni-resg','sl-resg',1,100)">
+        <span class="sl-unit">%</span>
+      </div>
+      <div class="sl-row">
+        <label>Ticket médio do retorno (R$)</label>
+        <input type="range" min="1" max="2000" step="1" value="20" id="sl-tick" oninput="syncFromSlider('sl-tick','ni-tick',v=>'R$ '+v,1,2000,1)">
+        <input type="number" min="1" max="2000" step="1" value="20" id="ni-tick" class="sl-num" oninput="syncFromNum('ni-tick','sl-tick',1,2000)">
+        <span class="sl-unit">R$</span>
+      </div>
+      <div class="sl-row">
+        <label>Margem operacional (%)</label>
+        <input type="range" min="1" max="90" step="0.5" value="19.5" id="sl-marg" oninput="syncFromSlider('sl-marg','ni-marg',v=>v+'%',1,90,0.5)">
+        <input type="number" min="1" max="90" step="0.5" value="19.5" id="ni-marg" class="sl-num" oninput="syncFromNum('ni-marg','sl-marg',1,90)">
+        <span class="sl-unit">%</span>
+      </div>
+      <div class="sl-row">
+        <label>Custo do gelato / ação (R$)</label>
+        <input type="range" min="0" max="500" step="0.5" value="1" id="sl-custo" oninput="syncFromSlider('sl-custo','ni-custo',v=>'R$ '+v,0,500,0.5)">
+        <input type="number" min="0" max="500" step="0.5" value="1" id="ni-custo" class="sl-num" oninput="syncFromNum('ni-custo','sl-custo',0,500)">
+        <span class="sl-unit">R$</span>
+      </div>
+    </div>
+
+    <div>
+      <p class="slbl" style="margin-bottom:10px">Fluxo de Conversão — mensal</p>
+      <div class="conv-funnel">
+
+        <!-- Etapa 1: Tickets -->
+        <div class="cf-step cf-neutral">
+          <div class="cf-num" id="f-base">504.000</div>
+          <div class="cf-lbl">tickets totais</div>
+        </div>
+
+        <!-- Conector 1→2 -->
+        <div class="cf-connector" id="cf-c1">
+          <div class="cf-arrow">↓</div>
+          <div class="cf-rate" id="cf-r1">12% engajamento</div>
+        </div>
+
+        <!-- Etapa 2: Assinantes -->
+        <div class="cf-step cf-blue">
+          <div class="cf-num" id="f-assin">60.480</div>
+          <div class="cf-lbl">clientes ativos</div>
+        </div>
+
+        <!-- Conector 2→3 -->
+        <div class="cf-connector" id="cf-c2">
+          <div class="cf-arrow">↓</div>
+          <div class="cf-rate" id="cf-r2">4 números da sorte / cliente</div>
+        </div>
+
+        <!-- Etapa 3: Produtos -->
+        <div class="cf-step cf-green">
+          <div class="cf-num" id="f-disp">241.920</div>
+          <div class="cf-lbl">números da sorte emitidos</div>
+        </div>
+
+        <!-- Conector 3→4 -->
+        <div class="cf-connector" id="cf-c3">
+          <div class="cf-arrow">↓</div>
+          <div class="cf-rate" id="cf-r3">60% efetivação</div>
+        </div>
+
+        <!-- Etapa 4: Vendas efetivas — destaque -->
+        <div class="cf-step cf-output">
+          <div class="cf-num cf-num-lg" id="f-efet">145.152</div>
+          <div class="cf-lbl">resgates (gelatos grátis)</div>
+        </div>
+
+      </div>
+      <p class="footnote" style="padding:0 2px;margin-top:8px">Cada cliente pode comprar N números da sorte/mês. Cada número resgatado gera 1 gelato grátis e 1 recompra.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <p class="slbl">Resultado — DRE Varejista</p>
+
+  <!-- Hero: resultado varejista -->
+  <div class="result-hero" id="hero-area">
+    <div class="rh-item">
+      <div class="rh-lbl">Resultado líquido varejista / mês</div>
+      <div class="rh-val pos" id="h-mes">—</div>
+      <div class="rh-sub" id="h-loja">—</div>
+    </div>
+    <div class="rh-item">
+      <div class="rh-lbl">Resultado anual varejista</div>
+      <div class="rh-val pos" id="h-anual">—</div>
+      <div class="rh-sub" id="h-badge"></div>
+    </div>
+    <div class="rh-item">
+      <div class="rh-lbl">Receita incremental total / mês</div>
+      <div class="rh-val info" id="h-rec-total">—</div>
+      <div class="rh-sub" id="h-rec-sub">vendas + assinaturas varejista</div>
+    </div>
+  </div>
+
+  <!-- Painel CRMBonus -->
+  <div class="crm-panel" id="crm-panel">
+    <div class="cp-title">Receita CRMBonus <span class="badge badge-info">garantida</span></div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+      <div><div style="font-size:10px;color:var(--blue);margin-bottom:3px">MRR variável</div><div style="font-size:18px;font-weight:500;color:var(--blue)" id="crm-mrr">—</div><div style="font-size:10px;color:var(--text3)">por número da sorte × clientes</div></div>
+      <div><div style="font-size:10px;color:var(--blue);margin-bottom:3px">Fee fixo / mês</div><div style="font-size:18px;font-weight:500;color:var(--blue)" id="crm-fee">—</div><div style="font-size:10px;color:var(--text3)">independe de assinantes</div></div>
+      <div><div style="font-size:10px;color:var(--blue);margin-bottom:3px">Receita total / mês</div><div style="font-size:18px;font-weight:500;color:var(--blue)" id="crm-total">—</div><div style="font-size:10px;color:var(--text3)">MRR variável + fee fixo</div></div>
+      <div><div style="font-size:10px;color:var(--blue);margin-bottom:3px">ARR CRMBonus</div><div style="font-size:18px;font-weight:500;color:var(--blue)" id="crm-arr">—</div><div style="font-size:10px;color:var(--text3)">receita total × 12</div></div>
+    </div>
+  </div>
+
+  <!-- Detail cards DRE -->
+  <div class="grid-2">
+    <div class="card" id="detail-loja"></div>
+    <div class="card" id="detail-rede"></div>
+  </div>
+
+  <hr class="divider">
+  <p class="slbl">Matriz engajamento × retorno — ticket R$ <span id="mat-tick-lbl">20</span></p>
+  <div class="tick-row" id="tick-btns">
+    <button class="tbtn" onclick="setMatTick(10,this)">R$ 10</button>
+    <button class="tbtn" onclick="setMatTick(15,this)">R$ 15</button>
+    <button class="tbtn on" onclick="setMatTick(20,this)">R$ 20</button>
+    <button class="tbtn" onclick="setMatTick(30,this)">R$ 30</button>
+    <button class="tbtn" onclick="setMatTick(50,this)">R$ 50</button>
+    <button class="tbtn" onclick="setMatTick(100,this)">R$ 100</button>
+    <button class="tbtn" onclick="setMatTick(200,this)">R$ 200</button>
+  </div>
+  <div class="legend-row">
+    <span class="li"><span class="ld" style="background:#E1F5EE;border:.5px solid #5DCAA5"></span>Positivo</span>
+    <span class="li"><span class="ld" style="background:#FAEEDA;border:.5px solid #EF9F27"></span>Marginal (até −R$30k)</span>
+    <span class="li"><span class="ld" style="background:#FCEBEB;border:.5px solid #F09595"></span>Negativo</span>
+    <span class="li" style="font-style:italic;color:var(--text3)">Resultado líquido varejista / rede / mês</span>
+  </div>
+  <div class="mat-wrap"><table class="mat" id="mat-main"></table></div>
+  <div id="mat-det"></div>
+
+</div></div>
+
+<!-- ══════════ ABA 2: MONTE CARLO ══════════ -->
+<div id="page-mc" class="page">
+<div class="container">
+
+  <p class="slbl">Parâmetros da simulação</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:1rem">
+    <div class="sl-section" style="margin-bottom:0">
+      <div style="font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text2);margin-bottom:10px">Engajamento (%)</div>
+      <div class="sl-row"><label>Mínimo</label><input type="range" min="1" max="99" step="1" value="4" id="mc-eng-min" oninput="mcSyncSlider('mc-eng-min','mc-ni-eng-min',1,99)"><input type="number" min="1" max="99" step="1" value="4" id="mc-ni-eng-min" class="sl-num" oninput="mcSyncNum('mc-ni-eng-min','mc-eng-min',1,99)"><span class="sl-unit">%</span></div>
+      <div class="sl-row" style="margin-bottom:0"><label>Máximo</label><input type="range" min="1" max="100" step="1" value="35" id="mc-eng-max" oninput="mcSyncSlider('mc-eng-max','mc-ni-eng-max',1,100)"><input type="number" min="1" max="100" step="1" value="35" id="mc-ni-eng-max" class="sl-num" oninput="mcSyncNum('mc-ni-eng-max','mc-eng-max',1,100)"><span class="sl-unit">%</span></div>
+    </div>
+    <div class="sl-section" style="margin-bottom:0">
+      <div style="font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text2);margin-bottom:10px">Taxa de resgate (%)</div>
+      <div class="sl-row"><label>Mínimo</label><input type="range" min="1" max="99" step="1" value="10" id="mc-resg-min" oninput="mcSyncSlider('mc-resg-min','mc-ni-resg-min',1,99)"><input type="number" min="1" max="99" step="1" value="10" id="mc-ni-resg-min" class="sl-num" oninput="mcSyncNum('mc-ni-resg-min','mc-resg-min',1,99)"><span class="sl-unit">%</span></div>
+      <div class="sl-row" style="margin-bottom:0"><label>Máximo</label><input type="range" min="1" max="100" step="1" value="80" id="mc-resg-max" oninput="mcSyncSlider('mc-resg-max','mc-ni-resg-max',1,100)"><input type="number" min="1" max="100" step="1" value="80" id="mc-ni-resg-max" class="sl-num" oninput="mcSyncNum('mc-ni-resg-max','mc-resg-max',1,100)"><span class="sl-unit">%</span></div>
+    </div>
+    <div class="sl-section" style="margin-bottom:0">
+      <div style="font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text2);margin-bottom:10px">Ticket médio (R$)</div>
+      <div class="sl-row"><label>Mínimo</label><input type="range" min="1" max="1990" step="10" value="20" id="mc-tick-min" oninput="mcSyncSlider('mc-tick-min','mc-ni-tick-min',1,1990)"><input type="number" min="1" max="1990" step="1" value="20" id="mc-ni-tick-min" class="sl-num" oninput="mcSyncNum('mc-ni-tick-min','mc-tick-min',1,1990)"><span class="sl-unit">R$</span></div>
+      <div class="sl-row" style="margin-bottom:0"><label>Máximo</label><input type="range" min="10" max="2000" step="10" value="50" id="mc-tick-max" oninput="mcSyncSlider('mc-tick-max','mc-ni-tick-max',10,2000)"><input type="number" min="10" max="2000" step="1" value="50" id="mc-ni-tick-max" class="sl-num" oninput="mcSyncNum('mc-ni-tick-max','mc-tick-max',10,2000)"><span class="sl-unit">R$</span></div>
+    </div>
+    <div class="sl-section" style="margin-bottom:0">
+      <div style="font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text2);margin-bottom:10px">Margem operacional (%)</div>
+      <div class="sl-row" style="margin-bottom:0"><label>Valor fixo</label><input type="range" min="1" max="90" step="0.5" value="19.5" id="mc-marg" oninput="mcSyncSlider('mc-marg','mc-ni-marg',1,90)"><input type="number" min="1" max="90" step="0.5" value="19.5" id="mc-ni-marg" class="sl-num" oninput="mcSyncNum('mc-ni-marg','mc-marg',1,90)"><span class="sl-unit">%</span></div>
+    </div>
+    <div class="sl-section" style="margin-bottom:0">
+      <div style="font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text2);margin-bottom:10px">Custo do gelato / ação (R$)</div>
+      <div class="sl-row" style="margin-bottom:0"><label>Valor fixo</label><input type="range" min="0" max="500" step="0.5" value="1" id="mc-custo" oninput="mcSyncSlider('mc-custo','mc-ni-custo',0,500)"><input type="number" min="0" max="500" step="0.5" value="1" id="mc-ni-custo" class="sl-num" oninput="mcSyncNum('mc-ni-custo','mc-custo',0,500)"><span class="sl-unit">R$</span></div>
+    </div>
+    <div class="sl-section" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:center">
+      <div id="mc-range-warn" style="display:none;background:var(--amber-light);border:.5px solid #EF9F27;border-radius:var(--radius);padding:8px 10px;font-size:11px;color:var(--amber);margin-bottom:8px">⚠ Range inválido: mín ≥ máx.</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.7">
+        <strong style="display:block;margin-bottom:4px;color:var(--text)">Espaço de busca</strong>
+        <span id="mc-space-txt"></span>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:var(--text3)">Fee fixo CRMBonus e premissas fixas herdados do Simulador.</div>
+    </div>
+  </div>
+
+  <button class="run-btn" onclick="runMC()">↻ Rodar nova simulação (5.000 cenários)</button>
+
+  <div style="margin-bottom:1.5rem">
+    <div style="margin-bottom:4px;font-size:13px;font-weight:500">Distribuição probabilística — resultado anual varejista</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:12px">5.000 cenários simulados via Monte Carlo · distribuição uniforme · fee fixo CRMBonus deduzido</div>
+    <div style="position:relative;width:100%;height:360px;background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius-lg);padding:24px 16px 14px">
+      <canvas id="mc-hist"></canvas>
+    </div>
+  </div>
+  <div id="mc-legend" class="legend-row" style="margin-bottom:1.5rem"></div>
+
+  <hr class="divider">
+  <p class="slbl">Faixas de probabilidade — resultado anual varejista</p>
+  <div class="prob-grid" id="mc-probs"></div>
+
+  <hr class="divider">
+  <div class="grid-2">
+    <div><p class="slbl">Percentis — resultado anual varejista</p><table class="tbl" id="mc-pct"></table></div>
+    <div><p class="slbl">Estatísticas da simulação</p><table class="tbl" id="mc-stats"></table></div>
+  </div>
+
+  <hr class="divider">
+  <!-- Painel CRM no MC -->
+  <p class="slbl">Receita CRMBonus — cenário mediano (P50)</p>
+  <div class="crm-panel" id="mc-crm-panel">
+    <div class="cp-title">Projeção CRMBonus baseada no P50 da simulação</div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+      <div><div style="font-size:10px;color:var(--blue);margin-bottom:3px">MRR variável (P50)</div><div style="font-size:18px;font-weight:500;color:var(--blue)" id="mc-crm-mrr">—</div></div>
+      <div><div style="font-size:10px;color:var(--blue);margin-bottom:3px">Fee fixo / mês</div><div style="font-size:18px;font-weight:500;color:var(--blue)" id="mc-crm-fee">—</div></div>
+      <div><div style="font-size:10px;color:var(--blue);margin-bottom:3px">Receita total / mês</div><div style="font-size:18px;font-weight:500;color:var(--blue)" id="mc-crm-total">—</div></div>
+      <div><div style="font-size:10px;color:var(--blue);margin-bottom:3px">ARR CRMBonus</div><div style="font-size:18px;font-weight:500;color:var(--blue)" id="mc-crm-arr">—</div></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <p class="slbl">Extremos da simulação</p>
+  <div class="grid-2">
+    <div><p style="font-size:11px;color:var(--text2);margin-bottom:8px">10 piores cenários</p><table class="tbl" id="mc-worst"></table></div>
+    <div><p style="font-size:11px;color:var(--text2);margin-bottom:8px">10 melhores cenários</p><table class="tbl" id="mc-best"></table></div>
+  </div>
+
+</div></div>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════
+   UTILS
+══════════════════════════════════════ */
+const fmt  = v => { if (!isFinite(v)) return '—'; const s = v < 0 ? '− ' : ''; return s + 'R$ ' + Math.abs(Math.round(v)).toLocaleString('pt-BR'); };
+const fmtN = v => !isFinite(v) ? '—' : Math.round(v).toLocaleString('pt-BR');
+const fmtP = (v, d = 1) => !isFinite(v) ? '—' : v.toFixed(d) + '%';
+const clsOf   = v => v >= 0 ? 'pos' : v > -30000 ? 'warn' : 'neg';
+const cellOf  = v => v >= 0 ? 'cp'  : v > -30000 ? 'cw'   : 'cn';
+const badgeOf  = v => v >= 0 ? 'badge-pos' : v > -30000 ? 'badge-warn' : 'badge-neg';
+const badgeTxt = v => v >= 0 ? 'Lucrativo'  : v > -30000 ? 'Marginal'   : 'Negativo';
+const brow  = (l, v, cls) => `<div class="brow"><span class="bl">${l}</span><span class="${cls || ''}">${v}</span></div>`;
+const browB = (l, v, cls) => `<div class="brow" style="font-weight:500"><span>${l}</span><span class="${cls || ''}">${v}</span></div>`;
+const safeFloat = (id, def) => { const v = parseFloat(document.getElementById(id)?.value); return isFinite(v) ? v : def; };
+
+/* ══════════════════════════════════════
+   CONSTANTS
+══════════════════════════════════════ */
+const ENGS  = [4, 6, 8, 10, 12, 15, 18, 22, 28, 35];
+const RESGS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+let matTick = 20, curEng = 12, curResg = 60, mcChart = null;
+
+/* ══════════════════════════════════════
+   PREMISSAS
+   Revenue CRMBonus = assinatura − comissao − msg − varejista
+   Setup e Fee fixo ficam FORA da composição da assinatura
+══════════════════════════════════════ */
+function getPremissas() {
+  const lojas    = Math.max(1,    safeFloat('pf-lojas',    72));
+  const tickLoja = Math.max(1,    safeFloat('pf-tickets',  7000));
+  const piccoli  = Math.max(1,    safeFloat('pf-piccoli',  4));
+  const assinVal = Math.max(0.01, safeFloat('pf-assin',    1.99));
+  const comissao = Math.max(0,    safeFloat('pf-comissao', 0.50));
+  const msg      = Math.max(0,    safeFloat('pf-msg',      0.10));
+  const varejista= Math.max(0,    safeFloat('pf-varejista',0));
+  const setup    = Math.max(0,    safeFloat('pf-setup',    0));
+  const feeCRM   = Math.max(0,    safeFloat('pf-fee-crm',  0));
+
+  // Revenue CRMBonus por assinatura = resíduo (sem setup, sem feeCRM)
+  const crmPorAssin = Math.max(0, assinVal - comissao - msg - varejista);
+  const base = lojas * tickLoja;
+
+  return { lojas, tickLoja, piccoli, assinVal, comissao, msg, varejista, setup, feeCRM, crmPorAssin, base };
+}
+
+function onPremissa() {
+  const p = getPremissas();
+
+  document.getElementById('pf-base-display').textContent = Math.round(p.base).toLocaleString('pt-BR');
+  document.getElementById('pf-crm-display').textContent  = 'R$ ' + p.crmPorAssin.toFixed(2);
+
+  // Aviso se custos excedem assinatura
+  const custosTotais = p.comissao + p.msg + p.varejista;
+  const warn = document.getElementById('crm-warn');
+  if (warn) warn.style.display = custosTotais >= p.assinVal ? 'block' : 'none';
+
+  // Split bar: apenas componentes da assinatura (sem setup, sem feeCRM)
+  const t = p.assinVal || 0.01;
+  const segs = [
+    ['split-comissao',  p.comissao   / t * 100, p.comissao,    8],
+    ['split-msg',       p.msg        / t * 100, p.msg,         6],
+    ['split-varejista', p.varejista  / t * 100, p.varejista,   6],
+    ['split-crm',       p.crmPorAssin/ t * 100, p.crmPorAssin, 8],
+  ];
+  segs.forEach(([id, pct, val, minPct]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const safe = Math.max(0, isFinite(pct) ? pct : 0);
+    el.style.width   = safe.toFixed(1) + '%';
+    el.textContent   = safe > minPct ? 'R$' + val.toFixed(2) : '';
+  });
+
+  calcSim();
+}
+
+/* ══════════════════════════════════════
+   CORE CALC — nova DRE
+   Receita incremental total varejista =
+     vendasIncrementais + receitaAssinaturasVarejista
+   Resultado líquido varejista =
+     receitaTotalVarejista × marg − cPic − feeCRM
+══════════════════════════════════════ */
+function calcD(eng, resg, tick, marg, custo, p) {
+  if (!p) p = getPremissas();
+  const safeLojas = Math.max(1, p.lojas);
+
+  // Volume
+  const assin = Math.round(p.base * (eng / 100));
+  const disp  = assin * Math.max(1, p.piccoli);
+  const efet  = Math.round(disp * (resg / 100));   // vendas efetivas
+
+  // Receitas varejista
+  const vendasInc     = efet * tick;                        // vendas incrementais
+  const recAssinVar   = assin * p.varejista;                // receita assinaturas varejista
+  const recTotalVar   = vendasInc + recAssinVar;            // receita incremental total varejista
+
+  // Custos varejista
+  const margB = recTotalVar * marg;                         // margem bruta sobre receita total
+  const cPic  = efet * custo;                               // custo produto/ação
+
+  // Resultado líquido varejista (Fee fixo CRMBonus é custo do varejista)
+  const liq     = margB - cPic - p.feeCRM;
+  const liqLoja = liq / safeLojas;
+
+  // CRMBonus
+  const mrrCRM   = assin * p.crmPorAssin;      // variável
+  const feeCRMm  = p.feeCRM;                   // fixo
+  const totalCRM = mrrCRM + feeCRMm;           // total mensal
+  const arrCRM   = totalCRM * 12;
+
+  // Total consolidado (resultado varejista + receita CRM)
+  const total = liq + totalCRM;
+
+  return {
+    assin, disp, efet,
+    vendasInc, recAssinVar, recTotalVar,
+    margB, cPic, liq, liqLoja,
+    mrrCRM, feeCRMm, totalCRM, arrCRM,
+    total
+  };
+}
+
+/* ══════════════════════════════════════
+   TAB SWITCH
+══════════════════════════════════════ */
+function switchTab(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id)?.classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ══════════════════════════════════════
+   SLIDER ↔ NUMBER INPUT SYNC
+══════════════════════════════════════ */
+function syncFromSlider(slId, numId, _fmt, min, max, step) {
+  const val = parseFloat(document.getElementById(slId).value);
+  const ni  = document.getElementById(numId);
+  if (ni) ni.value = val;
+  calcSim();
+}
+
+function syncFromNum(numId, slId, min, max) {
+  const ni  = document.getElementById(numId);
+  let val   = parseFloat(ni.value);
+  if (!isFinite(val)) return;
+  val = Math.min(Math.max(val, min), max);
+  ni.value  = val;                              // clamp display
+  const sl  = document.getElementById(slId);
+  if (sl) sl.value = val;
+  calcSim();
+}
+
+/* ══════════════════════════════════════
+   SIMULADOR
+══════════════════════════════════════ */
+function calcSim() {
+  const p     = getPremissas();
+  const eng   = safeFloat('sl-eng',   12);
+  const resg  = safeFloat('sl-resg',  60);
+  const tick  = safeFloat('sl-tick',  20);
+  const marg  = safeFloat('sl-marg',  19.5) / 100;
+  const custo = safeFloat('sl-custo', 0.80);
+
+  // Keep number inputs in sync with sliders
+  const sync = (numId, val) => { const el = document.getElementById(numId); if (el && document.activeElement !== el) el.value = val; };
+  sync('ni-eng',   eng);
+  sync('ni-resg',  resg);
+  sync('ni-tick',  tick);
+  sync('ni-marg',  safeFloat('sl-marg', 19.5));
+  sync('ni-custo', custo);
+
+  const d = calcD(eng, resg, tick, marg, custo, p);
+  const safeLojas = Math.max(1, p.lojas);
+
+  // Funil + conectores
+  document.getElementById('f-base').textContent  = fmtN(p.base);
+  document.getElementById('f-assin').textContent = fmtN(d.assin);
+  document.getElementById('f-disp').textContent  = fmtN(d.disp);
+  document.getElementById('f-efet').textContent  = fmtN(d.efet);
+  // Mini-métricas entre etapas
+  document.getElementById('cf-r1').textContent = fmtP(eng, 0) + ' engajamento';
+  document.getElementById('cf-r2').textContent = p.piccoli + ' número' + (p.piccoli > 1 ? 's' : '') + ' da sorte / cliente';
+  document.getElementById('cf-r3').textContent = fmtP(resg, 0) + ' efetivação';
+
+  // Hero
+  const cls = clsOf(d.liq);
+  document.getElementById('h-mes').className    = 'rh-val ' + cls;
+  document.getElementById('h-mes').textContent  = fmt(d.liq);
+  document.getElementById('h-loja').textContent = 'por unidade: ' + fmt(d.liqLoja) + ' / mês';
+  document.getElementById('h-anual').className  = 'rh-val ' + cls;
+  document.getElementById('h-anual').textContent = fmt(d.liq * 12);
+  document.getElementById('h-badge').innerHTML  = `<span class="badge ${badgeOf(d.liq)}">${badgeTxt(d.liq)}</span>`;
+  document.getElementById('h-rec-total').textContent = fmt(d.recTotalVar);
+
+  // Painel CRM
+  document.getElementById('crm-mrr').textContent   = fmt(d.mrrCRM);
+  document.getElementById('crm-fee').textContent   = fmt(d.feeCRMm);
+  document.getElementById('crm-total').textContent = fmt(d.totalCRM);
+  document.getElementById('crm-arr').textContent   = fmt(d.arrCRM);
+
+  // DRE por loja
+  const feeLoja = p.feeCRM / safeLojas;
+  let dl = '<div class="card-title">DRE por unidade / mês</div>';
+  dl += brow('Clientes / unidade',            fmtN(Math.round(d.assin / safeLojas)));
+  dl += brow('Resgates / unidade',       fmtN(Math.round(d.efet / safeLojas)));
+  dl += brow('Vendas incrementais',             fmt(d.vendasInc / safeLojas));
+  dl += brow('Receita números da sorte varejista',   fmt(d.recAssinVar / safeLojas), 'pos');
+  dl += brow('Receita incremental total',       fmt(d.recTotalVar / safeLojas));
+  dl += brow('Margem bruta (' + fmtP(marg * 100, 1) + ')', fmt(d.margB / safeLojas), 'pos');
+  dl += brow('Custo produto / ação',            fmt(-d.cPic / safeLojas), 'neg');
+  dl += brow('Fee fixo CRMBonus (rateado)',     fmt(-feeLoja), 'neg');
+  dl += browB('Resultado líquido / unidade',    fmt(d.liqLoja), cls);
+  document.getElementById('detail-loja').innerHTML = dl;
+
+  // DRE rede
+  let dr = '<div class="card-title">DRE rede / mês</div>';
+  dr += brow('Clientes ativos rede',                 fmtN(d.assin));
+  dr += brow('Resgates rede',            fmtN(d.efet));
+  dr += brow('Vendas incrementais',             fmt(d.vendasInc));
+  dr += brow('Receita números da sorte varejista',   fmt(d.recAssinVar), 'pos');
+  dr += brow('Receita incremental total',       fmt(d.recTotalVar));
+  dr += brow('Margem bruta',                    fmt(d.margB), 'pos');
+  dr += brow('Custo produto / ação',            fmt(-d.cPic), 'neg');
+  dr += brow('Fee fixo CRMBonus',               fmt(-d.feeCRMm), 'neg');
+  dr += browB('Resultado líquido varejista',    fmt(d.liq), cls);
+  dr += '<div style="margin-top:10px;padding-top:10px;border-top:.5px solid var(--border)">';
+  dr += brow('MRR CRMBonus (variável)',         fmt(d.mrrCRM), 'info');
+  dr += brow('Fee fixo CRMBonus',               fmt(d.feeCRMm), 'info');
+  dr += brow('Receita total CRMBonus / mês',    fmt(d.totalCRM), 'info');
+  dr += brow('ARR CRMBonus',                    fmt(d.arrCRM), 'info');
+  dr += browB('Resultado consolidado / mês',    fmt(d.total), clsOf(d.total));
+  dr += '</div>';
+  document.getElementById('detail-rede').innerHTML = dr;
+
+  curEng = eng; curResg = resg;
+  renderMatrix(marg, custo);
+}
+
+/* ══════════════════════════════════════
+   MATRIX
+══════════════════════════════════════ */
+function renderMatrix(marg, custo) {
+  const p = getPremissas();
+  if (!isFinite(marg))  { marg  = safeFloat('sl-marg',  19.5) / 100; }
+  if (!isFinite(custo)) { custo = safeFloat('sl-custo', 0.80); }
+  document.getElementById('mat-tick-lbl').textContent = matTick;
+  let h = '<thead><tr><th class="rh" style="min-width:88px">Eng. / Retorno</th>';
+  RESGS.forEach(r => h += `<th style="min-width:58px">${r}%</th>`);
+  h += '</tr></thead><tbody>';
+  ENGS.forEach(eng => {
+    const assin = Math.round(p.base * (eng / 100));
+    h += `<tr><td class="rh">${eng}%<br><span style="font-weight:400;font-size:10px">${fmtN(assin)} ass.</span></td>`;
+    RESGS.forEach(r => {
+      const d = calcD(eng, r, matTick, marg, custo, p);
+      const isHi = eng === curEng && r === curResg;
+      const liqK = Math.round(d.liq / 1000);
+      h += `<td class="${cellOf(d.liq)}${isHi ? ' chi' : ''}" onclick="matClick(${eng},${r})">${liqK >= 0 ? '+' : ''}${liqK}k</td>`;
+    });
+    h += '</tr>';
+  });
+  document.getElementById('mat-main').innerHTML = h + '</tbody>';
+}
+
+function setMatTick(t, btn) {
+  matTick = t;
+  document.querySelectorAll('#tick-btns .tbtn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderMatrix();
+}
+
+function matClick(eng, resg) {
+  const p     = getPremissas();
+  const marg  = safeFloat('sl-marg',  19.5) / 100;
+  const custo = safeFloat('sl-custo', 0.80);
+  const d = calcD(eng, resg, matTick, marg, custo, p);
+  const cls = clsOf(d.liq);
+  let h = `<div class="card" style="margin-top:10px"><div class="card-title">Detalhe — ${eng}% eng · ${resg}% resgate · ticket R$${matTick}</div>`;
+  h += brow('Clientes ativos rede',               fmtN(d.assin));
+  h += brow('Vendas efetivas',               fmtN(d.efet));
+  h += brow('Vendas incrementais',           fmt(d.vendasInc));
+  h += brow('Receita números da sorte varejista', fmt(d.recAssinVar), 'pos');
+  h += brow('Receita total varejista',       fmt(d.recTotalVar));
+  h += brow('Margem bruta',                  fmt(d.margB), 'pos');
+  h += brow('Custo produto / ação',          fmt(-d.cPic), 'neg');
+  h += brow('Fee fixo CRMBonus',             fmt(-d.feeCRMm), 'neg');
+  h += browB('Resultado líquido varejista',  fmt(d.liq), cls);
+  h += brow('Receita total CRMBonus',        fmt(d.totalCRM), 'info');
+  h += browB('Resultado consolidado',        fmt(d.total), clsOf(d.total));
+  h += '</div>';
+  document.getElementById('mat-det').innerHTML = h;
+  curEng = eng; curResg = resg;
+  renderMatrix(marg, custo);
+}
+
+/* ══════════════════════════════════════
+   MC SLIDER ↔ NUMBER INPUT SYNC
+══════════════════════════════════════ */
+function mcSyncSlider(slId, numId, min, max) {
+  const val = parseFloat(document.getElementById(slId).value);
+  const ni  = document.getElementById(numId);
+  if (ni) ni.value = val;
+  updateMcLabels();
+}
+
+function mcSyncNum(numId, slId, min, max) {
+  const ni  = document.getElementById(numId);
+  let val   = parseFloat(ni.value);
+  if (!isFinite(val)) return;
+  val = Math.min(Math.max(val, min), max);
+  ni.value  = val;
+  const sl  = document.getElementById(slId);
+  if (sl) sl.value = val;
+  updateMcLabels();
+}
+function getMCParams() {
+  const engMin  = safeFloat('mc-eng-min',  4);
+  const engMax  = safeFloat('mc-eng-max',  35);
+  const resgMin = safeFloat('mc-resg-min', 10);
+  const resgMax = safeFloat('mc-resg-max', 80);
+  const tickMin = safeFloat('mc-tick-min', 20);
+  const tickMax = safeFloat('mc-tick-max', 50);
+  const marg    = safeFloat('mc-marg',     19.5) / 100;
+  const custo   = safeFloat('mc-custo',    1.0);
+  return {
+    engMin:  Math.min(engMin, engMax),   engMax:  Math.max(engMin, engMax),
+    resgMin: Math.min(resgMin, resgMax), resgMax: Math.max(resgMin, resgMax),
+    tickMin: Math.min(tickMin, tickMax), tickMax: Math.max(tickMin, tickMax),
+    marg, custo
+  };
+}
+
+function updateMcLabels() {
+  const mc = getMCParams();
+  // Sync number inputs from slider values (don't overwrite if actively editing)
+  const sync = (numId, slId) => {
+    const ni = document.getElementById(numId);
+    const sl = document.getElementById(slId);
+    if (ni && sl && document.activeElement !== ni) ni.value = parseFloat(sl.value);
+  };
+  sync('mc-ni-eng-min',  'mc-eng-min');
+  sync('mc-ni-eng-max',  'mc-eng-max');
+  sync('mc-ni-resg-min', 'mc-resg-min');
+  sync('mc-ni-resg-max', 'mc-resg-max');
+  sync('mc-ni-tick-min', 'mc-tick-min');
+  sync('mc-ni-tick-max', 'mc-tick-max');
+  sync('mc-ni-marg',     'mc-marg');
+  sync('mc-ni-custo',    'mc-custo');
+
+  const degen = mc.engMin === mc.engMax || mc.resgMin === mc.resgMax || mc.tickMin === mc.tickMax;
+  const warn = document.getElementById('mc-range-warn');
+  if (warn) warn.style.display = degen ? 'block' : 'none';
+  const sp = document.getElementById('mc-space-txt');
+  if (sp) sp.textContent = `Ticket R$${mc.tickMin}–R$${mc.tickMax} · Eng ${mc.engMin}%–${mc.engMax}% · Resgate ${mc.resgMin}%–${mc.resgMax}%`;
+}
+
+const uniform = (a, b) => a >= b ? a : a + Math.random() * (b - a);
+
+function runMC() {
+  const mc = getMCParams();
+  const p  = getPremissas();
+  const res = [];
+  for (let i = 0; i < 5000; i++) {
+    const tick = uniform(mc.tickMin, mc.tickMax);
+    const eng  = uniform(mc.engMin,  mc.engMax);
+    const resg = uniform(mc.resgMin, mc.resgMax);
+    const d = calcD(eng, resg, tick, mc.marg, mc.custo, p);
+    if (isFinite(d.liq)) {
+      res.push({ tick, eng, resg, liqAnual: d.liq * 12, mrrCRM: d.mrrCRM, totalCRM: d.totalCRM, assin: d.assin });
+    }
+  }
+  if (res.length < 2) {
+    document.getElementById('mc-probs').innerHTML = '<div style="color:var(--amber);padding:12px">Parâmetros insuficientes para distribuição.</div>';
+    return;
+  }
+  const anuals = res.map(r => r.liqAnual).sort((a, b) => a - b);
+  renderMCHist(anuals);
+  renderMCProbs(anuals);
+  renderMCPct(anuals);
+  renderMCStats(anuals, res);
+  renderMCTables(res);
+  renderMCCRMPanel(anuals, res, p);
+}
+
+function renderMCCRMPanel(anuals, res, p) {
+  const n = anuals.length;
+  const p50idx = Math.min(Math.floor(n * 50 / 100), n - 1);
+  // Encontra o cenário mais próximo do P50
+  const p50val = anuals[p50idx];
+  const p50res = res.find(r => Math.abs(r.liqAnual - p50val) < 1) || res[Math.floor(n / 2)];
+  const mrrMed  = p50res ? p50res.mrrCRM : 0;
+  const feeCRM  = p.feeCRM;
+  const totMed  = mrrMed + feeCRM;
+  document.getElementById('mc-crm-mrr').textContent   = fmt(mrrMed);
+  document.getElementById('mc-crm-fee').textContent   = fmt(feeCRM);
+  document.getElementById('mc-crm-total').textContent = fmt(totMed);
+  document.getElementById('mc-crm-arr').textContent   = fmt(totMed * 12);
+}
+
+/* ── KDE ── */
+function kernelDensity(data, bw, pts) {
+  if (!bw || bw <= 0) return pts.map(() => 0);
+  const sqrt2pi = Math.sqrt(2 * Math.PI);
+  return pts.map(x => {
+    const s = data.reduce((acc, v) => { const u = (x - v) / bw; return acc + Math.exp(-0.5 * u * u) / (bw * sqrt2pi); }, 0);
+    return s / data.length;
+  });
+}
+
+function renderMCHist(anuals) {
+  const minV = anuals[0], maxV = anuals[anuals.length - 1];
+  const range = maxV - minV;
+  if (range === 0) { document.getElementById('mc-legend').innerHTML = `<span style="font-size:12px;color:var(--amber)">Distribuição degenerada: ${fmt(minV)}</span>`; return; }
+
+  const BINS = 50, bw = range / BINS;
+  const bins = Array(BINS).fill(0);
+  anuals.forEach(v => bins[Math.min(Math.floor((v - minV) / bw), BINS - 1)]++);
+
+  const n = anuals.length, pv = p => anuals[Math.min(Math.floor(n * p / 100), n - 1)];
+  const mean = anuals.reduce((s, v) => s + v, 0) / n;
+  const p10 = pv(10), p50 = pv(50), p90 = pv(90);
+
+  const bwKDE = Math.max(range * 0.04, 1);
+  const kdeX = Array.from({ length: 80 }, (_, i) => minV + i * range / 79);
+  const kdeY = kernelDensity(anuals, bwKDE, kdeX);
+  const maxBin = Math.max(...bins) || 1, maxKDE = Math.max(...kdeY) || 1;
+  const kdeScaled = kdeY.map(y => y / maxKDE * maxBin * 0.92);
+
+  const fl = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e6 ? (a / 1e6).toFixed(1) + 'M' : Math.round(a / 1000) + 'k'); };
+  const barLabels = Array.from({ length: BINS }, (_, i) => { const m = minV + bw * (i + 0.5), a = Math.abs(m); return (m < 0 ? '-' : '') + (a >= 1e6 ? (a / 1e6).toFixed(1) + 'M' : Math.round(a / 1000) + 'k'); });
+
+  if (mcChart) { mcChart.destroy(); mcChart = null; }
+  const canvas = document.getElementById('mc-hist');
+  if (!canvas) return;
+
+  const vLines = [
+    { val: p10,  label: 'P10',   color: '#6B9E8C', dash: [5, 4] },
+    { val: p50,  label: 'P50',   color: '#1D9E75', dash: [5, 4] },
+    { val: mean, label: 'Média', color: '#085041', dash: [3, 3] },
+    { val: p90,  label: 'P90',   color: '#2A6E96', dash: [5, 4] },
+  ].filter(l => l.val > minV && l.val < maxV);
+
+  const premPlugin = {
+    id: 'prem',
+    afterDatasetsDraw(chart) {
+      const { ctx: c, scales: { x, y }, chartArea: { top, bottom } } = chart;
+      vLines.forEach(l => {
+        const xp = x.getPixelForValue((l.val - minV) / bw);
+        if (!isFinite(xp)) return;
+        c.save();
+        c.beginPath(); c.setLineDash(l.dash);
+        c.strokeStyle = l.color; c.lineWidth = 1.5; c.globalAlpha = 0.85;
+        c.moveTo(xp, top + 2); c.lineTo(xp, bottom); c.stroke();
+        c.setLineDash([]); c.globalAlpha = 1;
+        const lw = c.measureText(l.label).width + 12, lh = 18;
+        c.fillStyle = l.color; c.beginPath();
+        if (c.roundRect) c.roundRect(xp - lw / 2, top - lh - 2, lw, lh, 4);
+        else c.rect(xp - lw / 2, top - lh - 2, lw, lh);
+        c.fill();
+        c.fillStyle = '#fff'; c.font = '600 9.5px -apple-system,system-ui,sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(l.label, xp, top - lh / 2 - 2);
+        c.restore();
+      });
+    }
+  };
+
+  mcChart = new Chart(canvas.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: barLabels,
+      datasets: [
+        { type: 'bar', label: 'Cenários', data: bins,
+          backgroundColor: bins.map((_, i) => minV + bw * (i + 0.5) < 0 ? 'rgba(226,75,74,.65)' : 'rgba(29,158,117,.68)'),
+          borderColor:      bins.map((_, i) => minV + bw * (i + 0.5) < 0 ? 'rgba(162,45,45,.4)'  : 'rgba(8,80,65,.3)'),
+          borderWidth: 0.5, borderRadius: 1, barPercentage: 0.85, categoryPercentage: 1, order: 2 },
+        { type: 'line', label: 'Densidade', data: kdeX.map((v, i) => ({ x: (v - minV) / bw, y: kdeScaled[i] })),
+          borderColor: '#085041', borderWidth: 2.5, pointRadius: 0, tension: 0.4,
+          fill: false, order: 1, parsing: { xAxisKey: 'x', yAxisKey: 'y' }, xAxisID: 'x2' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(26,26,24,.92)', titleColor: '#E8E7E0', bodyColor: '#B0AFA8',
+          borderColor: 'rgba(255,255,255,.08)', borderWidth: 1, padding: 10, cornerRadius: 6,
+          titleFont: { size: 11, weight: '500' }, bodyFont: { size: 11 },
+          callbacks: {
+            title: cb => 'Faixa: ' + (cb[0]?.label ?? ''),
+            label: cb => cb.datasetIndex === 0 ? 'Cenários: ' + cb.raw + ' (' + fmtP(cb.raw / 50, 1) + ')' : null
+          },
+          filter: item => item.datasetIndex === 0
+        }
+      },
+      scales: {
+        x:  { ticks: { font: { size: 9 }, maxRotation: 35, autoSkip: true, maxTicksLimit: 16, color: '#9B9A94' }, grid: { display: false }, border: { display: false } },
+        x2: { type: 'linear', display: false, min: 0, max: BINS },
+        y:  { ticks: { font: { size: 9 }, color: '#9B9A94' }, grid: { color: 'rgba(0,0,0,.04)', drawTicks: false }, border: { display: false }, title: { display: true, text: 'frequência', font: { size: 9 }, color: '#9B9A94' } }
+      },
+      layout: { padding: { top: 32, left: 6, right: 6, bottom: 6 } }
+    },
+    plugins: [premPlugin]
+  });
+
+  document.getElementById('mc-legend').innerHTML =
+    '<span class="li"><span style="display:inline-block;width:16px;height:3px;background:#1D9E75;border-radius:2px;vertical-align:middle;margin-right:5px"></span>Positivo</span>' +
+    '<span class="li"><span style="display:inline-block;width:16px;height:3px;background:rgba(226,75,74,.7);border-radius:2px;vertical-align:middle;margin-right:5px"></span>Negativo</span>' +
+    '<span class="li"><span style="display:inline-block;width:16px;height:2.5px;background:#085041;border-radius:2px;vertical-align:middle;margin-right:5px"></span>Densidade</span>' +
+    `<span class="li" style="margin-left:6px"><span style="width:10px;height:10px;background:#6B9E8C;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:4px"></span>P10: ${fl(p10)}</span>` +
+    `<span class="li"><span style="width:10px;height:10px;background:#1D9E75;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:4px"></span>P50: ${fl(p50)}</span>` +
+    `<span class="li"><span style="width:10px;height:10px;background:#085041;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:4px"></span>Média: ${fl(mean)}</span>` +
+    `<span class="li"><span style="width:10px;height:10px;background:#2A6E96;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:4px"></span>P90: ${fl(p90)}</span>`;
+}
+
+function renderMCProbs(anuals) {
+  const n = anuals.length;
+  const cards = [
+    { lbl: 'Resultado negativo',        val: anuals.filter(v => v < 0).length       / n * 100, cor: '#E24B4A', bar: '#E24B4A', sub: 'Varejista opera no prejuízo' },
+    { lbl: 'Resultado anual > R$ 700k', val: anuals.filter(v => v > 700000).length  / n * 100, cor: '#0F6E56', bar: '#5DCAA5', sub: 'Zona de rentabilidade relevante' },
+    { lbl: 'Resultado anual > R$ 1M',   val: anuals.filter(v => v > 1000000).length / n * 100, cor: '#0F6E56', bar: '#1D9E75', sub: 'Alta performance' },
+    { lbl: 'Resultado anual > R$ 2M',   val: anuals.filter(v => v > 2000000).length / n * 100, cor: '#085041', bar: '#085041', sub: 'Máxima performance' },
+  ];
+  document.getElementById('mc-probs').innerHTML = cards.map(c =>
+    `<div class="prob-card"><div class="plbl">${c.lbl}</div><div class="pval" style="color:${c.cor}">${fmtP(c.val, 1)}</div><div class="psub">${c.sub}</div><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(c.val, 100)}%;background:${c.bar}"></div></div></div>`
+  ).join('');
+}
+
+function pct(arr, p) { if (!arr.length) return 0; return arr[Math.min(Math.floor(arr.length * p / 100), arr.length - 1)]; }
+
+function renderMCPct(anuals) {
+  const rows = [['P5 — pior 5%', 5], ['P10', 10], ['P25 — quartil inferior', 25], ['P50 — mediana', 50], ['P75 — quartil superior', 75], ['P90', 90], ['P95 — melhor 5%', 95]];
+  let h = '<thead><tr><th>Percentil</th><th style="text-align:right">Resultado anual varejista</th></tr></thead><tbody>';
+  rows.forEach(([l, p]) => { const v = pct(anuals, p); h += `<tr><td>${l}</td><td style="text-align:right" class="${clsOf(v)}">${fmt(v)}</td></tr>`; });
+  document.getElementById('mc-pct').innerHTML = h + '</tbody>';
+}
+
+function renderMCStats(anuals, res) {
+  const n = anuals.length;
+  const mean = anuals.reduce((s, v) => s + v, 0) / n;
+  const std  = Math.sqrt(anuals.reduce((s, v) => s + (v - mean) ** 2, 0) / n);
+  const rows = [
+    ['Cenários válidos', n.toLocaleString('pt-BR')],
+    ['Média resultado anual', fmt(mean)],
+    ['Desvio padrão', fmt(std)],
+    ['Mínimo', fmt(anuals[0])],
+    ['Máximo', fmt(anuals[n - 1])],
+    ['Ticket médio simulado', 'R$ ' + (res.reduce((s, r) => s + r.tick, 0) / n).toFixed(1)],
+    ['Engajamento médio', fmtP(res.reduce((s, r) => s + r.eng, 0) / n, 1)],
+    ['Taxa de resgate média', fmtP(res.reduce((s, r) => s + r.resg, 0) / n, 1)],
+  ];
+  let h = '<thead><tr><th>Estatística</th><th style="text-align:right">Valor</th></tr></thead><tbody>';
+  rows.forEach(([l, v]) => h += `<tr><td>${l}</td><td style="text-align:right">${v}</td></tr>`);
+  document.getElementById('mc-stats').innerHTML = h + '</tbody>';
+}
+
+function renderMCTables(res) {
+  const sorted = [...res].sort((a, b) => a.liqAnual - b.liqAnual);
+  const tbl = rows => {
+    let h = '<thead><tr><th>Ticket</th><th>Eng.</th><th>Resgate</th><th style="text-align:right">Anual</th></tr></thead><tbody>';
+    rows.forEach(r => { h += `<tr><td>R$${r.tick.toFixed(0)}</td><td>${r.eng.toFixed(1)}%</td><td>${r.resg.toFixed(1)}%</td><td style="text-align:right" class="${clsOf(r.liqAnual)}">${fmt(r.liqAnual)}</td></tr>`; });
+    return h + '</tbody>';
+  };
+  document.getElementById('mc-worst').innerHTML = tbl(sorted.slice(0, 10));
+  document.getElementById('mc-best').innerHTML  = tbl(sorted.slice(-10).reverse());
+}
+
+/* ── INIT ── */
+onPremissa();
+updateMcLabels();
+runMC();
+</script>
+</body>
+</html>
